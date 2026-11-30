@@ -1,0 +1,4 @@
+<FilesMatch "^\.env|\.sql$|^(config|conexion|helpers|cliente|usuario)\.php$">
+    Require all denied
+</FilesMatch>
+Options -Indexes

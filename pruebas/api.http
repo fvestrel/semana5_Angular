@@ -1,0 +1,38 @@
+﻿@base = http://localhost/Semana5_ok/backend
+
+###
+GET {{base}}/api.php
+
+###
+# @name login
+POST {{base}}/auth.php?accion=login
+Content-Type: application/json
+
+{ "usuario": "admin", "password": "Admin123*" }
+
+###
+GET {{base}}/api.php
+
+###
+POST {{base}}/api.php
+Content-Type: application/json
+X-XSRF-TOKEN: {{login.response.body.csrfToken}}
+
+{ "nombre": "Lucía", "apellido": "Mora", "correo": "lucia.mora@correo.com", "telefono": "0998887766" }
+
+###
+POST {{base}}/api.php
+Content-Type: application/json
+
+{ "nombre": "Lucía", "apellido": "Mora", "correo": "otra@correo.com", "telefono": "0998887766" }
+
+###
+POST {{base}}/api.php
+Content-Type: application/json
+X-XSRF-TOKEN: {{login.response.body.csrfToken}}
+
+{ "nombre": "", "apellido": "M", "correo": "mal", "telefono": "1" }
+
+###
+POST {{base}}/auth.php?accion=logout
+X-XSRF-TOKEN: {{login.response.body.csrfToken}}

@@ -1,0 +1,93 @@
+<div class="container my-4">
+  <div class="card shadow-sm">
+    <div class="card-header bg-primary text-white">
+      <h1 class="h5 mb-0">
+        <i class="bi" [class.bi-person-plus-fill]="!esEdicion" [class.bi-pencil-square]="esEdicion" aria-hidden="true"></i>
+        {{ esEdicion ? 'Editar cliente' : 'Nuevo cliente' }}
+      </h1>
+    </div>
+
+    <div class="card-body">
+      @if (mensajeError()) {
+        <div class="alert alert-danger py-2" role="alert">{{ mensajeError() }}</div>
+      }
+
+      @if (cargando()) {
+        <div class="text-center py-4" role="status">
+          <div class="spinner-border text-primary" aria-hidden="true"></div>
+          <span class="visually-hidden">Cargando...</span>
+        </div>
+      } @else {
+        <form [formGroup]="frmClientes" novalidate (ngSubmit)="grabar()">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label for="nombre" class="form-label">Nombre <span class="text-danger" aria-hidden="true">*</span></label>
+              <input id="nombre" type="text" class="form-control" formControlName="nombre"
+                placeholder="Ingrese el nombre" autocomplete="given-name" maxlength="100"
+                [class.is-invalid]="invalido('nombre')" [attr.aria-invalid]="invalido('nombre')"
+                aria-describedby="nombre-error" />
+              <div id="nombre-error" class="invalid-feedback">
+                @if (error('nombre', 'required')) { El nombre es requerido }
+                @else if (error('nombre', 'pattern')) { Solo letras, entre 2 y 100 caracteres }
+                @else if (error('nombre', 'servidor')) { {{ frmClientes.controls.nombre.getError('servidor') }} }
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="apellido" class="form-label">Apellido <span class="text-danger" aria-hidden="true">*</span></label>
+              <input id="apellido" type="text" class="form-control" formControlName="apellido"
+                placeholder="Ingrese el apellido" autocomplete="family-name" maxlength="100"
+                [class.is-invalid]="invalido('apellido')" [attr.aria-invalid]="invalido('apellido')"
+                aria-describedby="apellido-error" />
+              <div id="apellido-error" class="invalid-feedback">
+                @if (error('apellido', 'required')) { El apellido es requerido }
+                @else if (error('apellido', 'pattern')) { Solo letras, entre 2 y 100 caracteres }
+                @else if (error('apellido', 'servidor')) { {{ frmClientes.controls.apellido.getError('servidor') }} }
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="correo" class="form-label">Correo electrónico <span class="text-danger" aria-hidden="true">*</span></label>
+              <input id="correo" type="email" class="form-control" formControlName="correo"
+                placeholder="cliente@correo.com" autocomplete="email" maxlength="100"
+                [class.is-invalid]="invalido('correo')" [attr.aria-invalid]="invalido('correo')"
+                aria-describedby="correo-error" />
+              <div id="correo-error" class="invalid-feedback">
+                @if (error('correo', 'required')) { El correo es requerido }
+                @else if (error('correo', 'email')) { El correo no tiene un formato válido }
+                @else if (error('correo', 'servidor')) { {{ frmClientes.controls.correo.getError('servidor') }} }
+              </div>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label for="telefono" class="form-label">Teléfono <span class="text-danger" aria-hidden="true">*</span></label>
+              <input id="telefono" type="tel" inputmode="numeric" class="form-control" formControlName="telefono"
+                placeholder="0991234567" autocomplete="tel" maxlength="10"
+                [class.is-invalid]="invalido('telefono')" [attr.aria-invalid]="invalido('telefono')"
+                aria-describedby="telefono-ayuda telefono-error" />
+              <div id="telefono-ayuda" class="form-text">10 dígitos, empezando con 0.</div>
+              <div id="telefono-error" class="invalid-feedback">
+                @if (error('telefono', 'required')) { El teléfono es requerido }
+                @else if (error('telefono', 'pattern')) { Debe tener 10 dígitos y empezar con 0 }
+                @else if (error('telefono', 'servidor')) { {{ frmClientes.controls.telefono.getError('servidor') }} }
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end gap-2">
+            <a class="btn btn-secondary" routerLink="/">
+              <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar
+            </a>
+            <button type="submit" class="btn btn-primary" [disabled]="frmClientes.invalid || guardando()">
+              @if (guardando()) {
+                <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span> Guardando...
+              } @else {
+                <i class="bi bi-floppy" aria-hidden="true"></i> Guardar cliente
+              }
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </div>
+</div>

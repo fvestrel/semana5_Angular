@@ -1,0 +1,183 @@
+{
+  "info": {
+    "name": "Sexto - Clientes (Angular + PHP)",
+    "description": "Pruebas de la API de clientes con sesión por cookie HttpOnly y token CSRF. Ejecute las peticiones en orden (Runner).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base", "value": "http://localhost/Semana5_ok/backend" },
+    { "key": "xsrf", "value": "" },
+    { "key": "idCliente", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 Listar sin sesión → 401",
+      "request": { "method": "GET", "url": "{{base}}/api.php" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('401 sin sesión', () => pm.response.to.have.status(401));"
+      ] } }]
+    },
+    {
+      "name": "02 Login con datos vacíos → 400",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"usuario\": \"\", \"password\": \"\" }" },
+        "url": "{{base}}/auth.php?accion=login"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 datos incompletos', () => pm.response.to.have.status(400));"
+      ] } }]
+    },
+    {
+      "name": "03 Login credenciales inválidas → 401",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"usuario\": \"admin\", \"password\": \"incorrecta\" }" },
+        "url": "{{base}}/auth.php?accion=login"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('401 credenciales inválidas', () => pm.response.to.have.status(401));",
+        "pm.test('informa intentos restantes', () => pm.expect(pm.response.json()).to.have.property('intentosRestantes'));"
+      ] } }]
+    },
+    {
+      "name": "04 Login correcto → 200 (cookie HttpOnly + XSRF-TOKEN)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"usuario\": \"admin\", \"password\": \"Admin123*\" }" },
+        "url": "{{base}}/auth.php?accion=login"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 login', () => pm.response.to.have.status(200));",
+        "const sesion = pm.response.headers.filter(h => h.key === 'Set-Cookie').map(h => h.value).join(' | ');",
+        "pm.test('cookie de sesión HttpOnly y SameSite', () => { pm.expect(sesion).to.include('SEXTO_SESSID'); pm.expect(sesion).to.include('HttpOnly'); pm.expect(sesion).to.include('SameSite=Lax'); });",
+        "pm.collectionVariables.set('xsrf', pm.response.json().csrfToken);"
+      ] } }]
+    },
+    {
+      "name": "05 Verificar sesión → 200",
+      "request": { "method": "GET", "url": "{{base}}/auth.php?accion=sesion" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 sesión activa', () => pm.response.to.have.status(200));"
+      ] } }]
+    },
+    {
+      "name": "06 Listar clientes (SELECT) → 200",
+      "request": { "method": "GET", "url": "{{base}}/api.php" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 lista', () => pm.response.to.have.status(200));",
+        "pm.test('es un arreglo', () => pm.expect(pm.response.json()).to.be.an('array'));"
+      ] } }]
+    },
+    {
+      "name": "07 Insertar sin token CSRF → 403",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"nombre\": \"Ana\", \"apellido\": \"Ruiz\", \"correo\": \"ana.ruiz@correo.com\", \"telefono\": \"0991112233\" }" },
+        "url": "{{base}}/api.php"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('403 sin CSRF', () => pm.response.to.have.status(403));"
+      ] } }]
+    },
+    {
+      "name": "08 Insertar datos inválidos → 400",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-XSRF-TOKEN", "value": "{{xsrf}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"nombre\": \"\", \"apellido\": \"R\", \"correo\": \"mal\", \"telefono\": \"12\" }" },
+        "url": "{{base}}/api.php"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('400 validación', () => pm.response.to.have.status(400));",
+        "pm.test('errores por campo', () => pm.expect(pm.response.json().errores).to.have.all.keys('nombre','apellido','correo','telefono'));"
+      ] } }]
+    },
+    {
+      "name": "09 Insertar cliente (INSERT) → 201",
+      "event": [
+        { "listen": "prerequest", "script": { "exec": [
+          "pm.collectionVariables.set('correoNuevo', 'postman' + Date.now() + '@correo.com');"
+        ] } },
+        { "listen": "test", "script": { "exec": [
+          "pm.test('201 creado', () => pm.response.to.have.status(201));",
+          "pm.collectionVariables.set('idCliente', pm.response.json().cliente.id);"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-XSRF-TOKEN", "value": "{{xsrf}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"nombre\": \"Ana\", \"apellido\": \"Ruiz\", \"correo\": \"{{correoNuevo}}\", \"telefono\": \"0991112233\" }" },
+        "url": "{{base}}/api.php"
+      }
+    },
+    {
+      "name": "10 Insertar correo duplicado → 409",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "X-XSRF-TOKEN", "value": "{{xsrf}}" }
+        ],
+        "body": { "mode": "raw", "raw": "{ \"nombre\": \"Ana\", \"apellido\": \"Ruiz\", \"correo\": \"{{correoNuevo}}\", \"telefono\": \"0991112233\" }" },
+        "url": "{{base}}/api.php"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('409 duplicado', () => pm.response.to.have.status(409));"
+      ] } }]
+    },
+    {
+      "name": "11 Buscar cliente por id → 200",
+      "request": { "method": "GET", "url": "{{base}}/api.php?id={{idCliente}}" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 encontrado', () => pm.response.to.have.status(200));"
+      ] } }]
+    },
+    {
+      "name": "12 Cliente inexistente → 404",
+      "request": { "method": "GET", "url": "{{base}}/api.php?id=999999" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('404', () => pm.response.to.have.status(404));"
+      ] } }]
+    },
+    {
+      "name": "13 Eliminar cliente de prueba → 200",
+      "request": {
+        "method": "DELETE",
+        "header": [{ "key": "X-XSRF-TOKEN", "value": "{{xsrf}}" }],
+        "url": "{{base}}/api.php?id={{idCliente}}"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 eliminado', () => pm.response.to.have.status(200));"
+      ] } }]
+    },
+    {
+      "name": "14 Logout → 200",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "X-XSRF-TOKEN", "value": "{{xsrf}}" }],
+        "url": "{{base}}/auth.php?accion=logout"
+      },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('200 logout', () => pm.response.to.have.status(200));"
+      ] } }]
+    },
+    {
+      "name": "15 Listar tras logout → 401",
+      "request": { "method": "GET", "url": "{{base}}/api.php" },
+      "event": [{ "listen": "test", "script": { "exec": [
+        "pm.test('401 tras logout', () => pm.response.to.have.status(401));"
+      ] } }]
+    }
+  ]
+}

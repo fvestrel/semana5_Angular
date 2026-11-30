@@ -1,0 +1,31 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark" aria-label="Navegación principal">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/"><i class="bi bi-people-fill me-1" aria-hidden="true"></i> Clientes</a>
+
+    @if (auth.autenticado()) {
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
+        aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menú">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="menuPrincipal">
+        <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+              ariaCurrentWhenActive="page">Clientes</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/nuevo-cliente" routerLinkActive="active" ariaCurrentWhenActive="page">Nuevo cliente</a>
+          </li>
+        </ul>
+        <div class="d-flex align-items-center gap-3">
+          <span class="text-light small">
+            <i class="bi bi-person-circle me-1" aria-hidden="true"></i>{{ auth.usuario()?.nombre }}
+          </span>
+          <button type="button" class="btn btn-outline-light btn-sm" (click)="salir()">
+            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i> Cerrar sesión
+          </button>
+        </div>
+      </div>
+    }
+  </div>
+</nav>

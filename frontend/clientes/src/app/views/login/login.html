@@ -1,0 +1,96 @@
+<main class="login-fondo d-flex align-items-center justify-content-center py-5">
+  <div class="card shadow-sm login-card">
+    <div class="card-body p-4">
+      <div class="text-center mb-4">
+        <i class="bi bi-people-fill display-5 text-primary" aria-hidden="true"></i>
+        <h1 class="h4 mt-2 mb-0">Gestión de Clientes</h1>
+        <p class="text-body-secondary small">Ingrese sus credenciales para continuar</p>
+      </div>
+
+      @if (mensajeError()) {
+        <div class="alert alert-danger py-2" role="alert" aria-live="assertive">
+          <i class="bi bi-exclamation-triangle-fill me-1" aria-hidden="true"></i>
+          {{ mensajeError() }}
+          @if (bloqueo() > 0) {
+            <div class="small mt-1">Podrá reintentar en {{ bloqueo() }} s.</div>
+          }
+        </div>
+      }
+
+      <form [formGroup]="frmLogin" (ngSubmit)="ingresar()" novalidate>
+        <div class="mb-3">
+          <label for="usuario" class="form-label">Usuario</label>
+          <div class="input-group has-validation">
+            <span class="input-group-text"><i class="bi bi-person" aria-hidden="true"></i></span>
+            <input
+              id="usuario"
+              type="text"
+              class="form-control"
+              formControlName="usuario"
+              autocomplete="username"
+              autofocus
+              [class.is-invalid]="invalido('usuario')"
+              [attr.aria-invalid]="invalido('usuario')"
+              aria-describedby="usuario-error"
+            />
+            <div id="usuario-error" class="invalid-feedback">
+              @if (frmLogin.controls.usuario.hasError('required')) {
+                El usuario es requerido
+              } @else if (frmLogin.controls.usuario.hasError('minlength')) {
+                Mínimo 3 caracteres
+              } @else if (frmLogin.controls.usuario.hasError('maxlength')) {
+                Máximo 50 caracteres
+              }
+            </div>
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label">Contraseña</label>
+          <div class="input-group has-validation">
+            <span class="input-group-text"><i class="bi bi-lock" aria-hidden="true"></i></span>
+            <input
+              id="password"
+              [type]="verPassword() ? 'text' : 'password'"
+              class="form-control"
+              formControlName="password"
+              autocomplete="current-password"
+              [class.is-invalid]="invalido('password')"
+              [attr.aria-invalid]="invalido('password')"
+              aria-describedby="password-error"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="verPassword.set(!verPassword())"
+              [attr.aria-label]="verPassword() ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+              [attr.aria-pressed]="verPassword()"
+            >
+              <i class="bi" [class.bi-eye]="!verPassword()" [class.bi-eye-slash]="verPassword()" aria-hidden="true"></i>
+            </button>
+            <div id="password-error" class="invalid-feedback">
+              @if (frmLogin.controls.password.hasError('required')) {
+                La contraseña es requerida
+              } @else if (frmLogin.controls.password.hasError('minlength')) {
+                Mínimo 6 caracteres
+              }
+            </div>
+          </div>
+        </div>
+
+        <button
+          type="submit"
+          class="btn btn-primary w-100"
+          [disabled]="frmLogin.invalid || cargando() || bloqueo() > 0"
+        >
+          @if (cargando()) {
+            <span class="spinner-border spinner-border-sm me-1" aria-hidden="true"></span>
+            Verificando...
+          } @else {
+            <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i> Ingresar
+          }
+        </button>
+      </form>
+    </div>
+  </div>
+</main>
